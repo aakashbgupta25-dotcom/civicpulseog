@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IoT Integrations — CivicPulse</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link
+        href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Serif+Display:ital@0;1&family=JetBrains+Mono:wght@400;500&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .iot-hero {
+            min-height: 70vh;
+            padding-top: 140px;
+        }
+
+        .sensor-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+            margin-top: 2rem;
+        }
+
+        .sensor-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.5rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .sensor-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: var(--border-strong);
+        }
+
+        .sensor-card.active::before {
+            background: var(--green);
+            box-shadow: 0 0 10px var(--green);
+        }
+
+        .sensor-card.fault::before {
+            background: var(--red);
+            box-shadow: 0 0 10px var(--red);
+            animation: pulse 1.5s infinite;
+        }
+
+        .sensor-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 1rem;
+        }
+
+        .sensor-id {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .sensor-status {
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            padding: 3px 8px;
+            border-radius: 4px;
+        }
+
+        .status-ok {
+            background: var(--green-dim);
+            color: var(--green);
+        }
+
+        .status-fault {
+            background: var(--red-dim);
+            color: var(--red);
+        }
+
+        .sensor-metrics {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-bottom: 1.5rem;
+        }
+
+        .metric-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 13px;
+        }
+
+        .metric-label {
+            color: var(--text-secondary);
+        }
+
+        .metric-val {
+            font-family: 'JetBrains Mono', monospace;
+            color: var(--text-primary);
+        }
+
+        .ping-line {
+            height: 30px;
+            display: flex;
+            align-items: flex-end;
+            gap: 4px;
+            margin-top: 1rem;
+            opacity: 0.5;
+        }
+
+        .ping-bar {
+            flex: 1;
+            background: var(--accent);
+            border-radius: 2px 2px 0 0;
+            transition: height 0.3s;
+        }
+
+        @keyframes pulse {
+            0% {
+                opacity: 0.6;
+            }
+
+            50% {
+                opacity: 1;
+            }
+
+            100% {
+                opacity: 0.6;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <nav>
+        <div class="nav-logo">
+            <a href="civic.html" style="display:flex; align-items:center; gap:10px; text-decoration:none;">
+                <div class="nav-logo-mark">
+                    <svg viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <circle cx="7" cy="7" r="5.5" stroke="#0a0a0a" stroke-width="1.5" />
+                        <path d="M7 4v4l2 1.5" stroke="#0a0a0a" stroke-width="1.5" stroke-linecap="round" />
+                    </svg>
+                </div>
+                <span class="nav-brand">Civic<span>Pulse</span></span>
+            </a>
+        </div>
+        <ul class="nav-links">
+            <li><a href="civic.html#report">Report Issue</a></li>
+            <li><a href="civic.html#dashboard">Dashboard</a></li>
+            <li><a href="iot.html" style="color:var(--text-primary);">IoT Network</a></li>
+            <li><a href="civic.html#how">How It Works</a></li>
+            <li><a href="#" onclick="openLoginModal(event)" style="color:var(--accent);">Official Login</a></li>
+        </ul>
+    </nav>
+
+    <div class="hero iot-hero">
+        <div class="hero-grid-bg"></div>
+        <div class="hero-glow"
+            style="background: radial-gradient(circle, rgba(74, 171, 122, 0.08) 0%, transparent 70%);"></div>
+
+        <div class="hero-eyebrow fade-in">Smart City Integrations</div>
+        <h1 class="hero-title fade-in delay-1">
+            Self-reporting <br><em>infrastructure.</em>
+        </h1>
+        <p class="hero-subtitle fade-in delay-2">
+            CivicPulse integrates directly with Mumbai's IoT streetlights and smart traffic controllers.
+            When a sensor detects a fault, it bypasses human reporting and logs the issue immediately.
+        </p>
+
+        <div class="hero-stats fade-in delay-4" style="border-top:none; padding-top:1rem;">
+            <div>
+                <div class="hero-stat-num green">4,208</div>
+                <div class="hero-stat-label">Active Sensors</div>
+            </div>
+            <div>
+                <div class="hero-stat-num blue">1.2s</div>
+                <div class="hero-stat-label">Fault Detection Latency</div>
+            </div>
+            <div>
+                <div class="hero-stat-num red" id="iot-faults">14</div>
+                <div class="hero-stat-label">Auto-detected faults today</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <section>
+        <div class="section-label">Live Telemetry</div>
+        <h2 class="section-title">IoT Sensor Network</h2>
+        <p class="section-desc">Real-time data feeds from connected city infrastructure. Faults are automatically
+            converted into CivicPulse reports.</p>
+
+        <div class="sensor-grid" id="sensor-grid">
+            <!-- Sensors generated by JS -->
+        </div>
+    </section>
+
+    <div class="divider"></div>
+
+    <section>
+        <div class="activity-layout">
+            <div class="feed-card" style="flex: 2;">
+                <div class="feed-header">
+                    <span class="feed-title">Automated Dispatch Log</span>
+                    <span class="feed-live">
+                        <div class="live-dot" style="background:var(--blue);"></div>SYSTEM
+                    </span>
+                </div>
+                <div id="iot-logs">
+                    <!-- Logs generated by JS -->
+                </div>
+            </div>
+
+            <div class="sidebar-card">
+                <div class="sidebar-header">Sensor Types</div>
+                <div class="area-item">
+                    <div class="area-name">Streetlight Nodes</div>
+                    <div class="area-count">2,840</div>
+                </div>
+                <div class="area-item">
+                    <div class="area-name">Traffic Controllers</div>
+                    <div class="area-count">850</div>
+                </div>
+                <div class="area-item">
+                    <div class="area-name">Pump Stations</div>
+                    <div class="area-count">315</div>
+                </div>
+                <div class="area-item">
+                    <div class="area-name">Air Quality Mon.</div>
+                    <div class="area-count">203</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- LOGIN MODAL -->
+    <div class="modal-overlay" id="login-modal">
+        <div class="modal-card">
+            <button class="modal-close" onclick="closeLoginModal()">✕</button>
+            <div class="modal-header">
+                <div class="nav-logo-mark" style="margin: 0 auto 1rem;">
+                    <svg viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <circle cx="7" cy="7" r="5.5" stroke="#0a0a0a" stroke-width="1.5" />
+                        <path d="M7 4v4l2 1.5" stroke="#0a0a0a" stroke-width="1.5" stroke-linecap="round" />
+                    </svg>
+                </div>
+                <h3 class="modal-title">Official Portal</h3>
+            </div>
+            <form class="login-form" onsubmit="handleLogin(event)">
+                <div class="form-group">
+                    <input class="form-input" type="text" placeholder="e.g. bmc.official@mumbai.gov.in" required>
+                </div>
+                <div class="form-group" style="margin-bottom: 2rem;">
+                    <input class="form-input" type="password" placeholder="••••••••" required>
+                </div>
+                <button type="submit" class="submit-btn">Access Dashboard</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- NOTIFICATION -->
+    <div class="notification" id="notification">
+        <div class="notif-icon" id="notif-icon">✓</div>
+        <div class="notif-text">
+            <div class="notif-title" id="notif-title">Success</div>
+            <div class="notif-sub" id="notif-sub">Action completed</div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+    <script>
+        const sensors = [
+            { id: 'SN-Andheri-041', type: 'Streetlight Node', status: 'ok', v: '230V', i: '1.2A', ping: [20, 30, 25, 40, 22, 28, 35, 21, 19, 24] },
+            { id: 'TR-Bandra-X9', type: 'Traffic Controller', status: 'ok', v: '228V', i: '3.4A', ping: [15, 16, 14, 18, 15, 16, 17, 14, 15, 16] },
+            { id: 'SN-Dadar-112', type: 'Streetlight Node', status: 'fault', v: '0V', i: '0.0A', ping: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0], error: 'Power Loss Detected' },
+            { id: 'PM-Kurla-W2', type: 'Pump Station', status: 'ok', v: '415V', i: '12.5A', ping: [45, 42, 48, 50, 44, 46, 43, 45, 47, 44] }
+        ];
+
+        function renderSensors() {
+            const grid = document.getElementById('sensor-grid');
+            grid.innerHTML = '';
+            sensors.forEach(s => {
+                const isFault = s.status === 'fault';
+                let pingBars = s.ping.map(p => `<div class="ping-bar" style="height:${Math.max(2, p)}px; ${isFault ? 'background:var(--red);' : ''}"></div>`).join('');
+
+                grid.innerHTML += `
+                    <div class="sensor-card ${isFault ? 'fault' : 'active'}">
+                        <div class="sensor-header">
+                            <span class="sensor-id">${s.id}</span>
+                            <span class="sensor-status ${isFault ? 'status-fault' : 'status-ok'}">${isFault ? 'FAULT' : 'ONLINE'}</span>
+                        </div>
+                        <div style="font-weight:600; margin-bottom:1rem; font-size:15px;">${s.type}</div>
+                        <div class="sensor-metrics">
+                            <div class="metric-row"><span class="metric-label">Voltage</span><span class="metric-val ${isFault ? 'red' : ''}">${s.v}</span></div>
+                            <div class="metric-row"><span class="metric-label">Current Load</span><span class="metric-val">${s.i}</span></div>
+                            ${isFault ? `<div class="metric-row" style="margin-top:8px;"><span class="metric-label" style="color:var(--red);">Error Log</span><span class="metric-val" style="color:var(--red); font-size:11px;">${s.error}</span></div>` : ''}
+                        </div>
+                        <div class="ping-line">
+                            ${pingBars}
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        const iotLogs = [
+            { time: 'Just now', msg: 'Auto-ticket #MUM-2025-081 created for SN-Dadar-112 (Power Loss)' },
+            { time: '12 mins ago', msg: 'TR-Bandra-X9 latency normalized (15ms)' },
+            { time: '1 hr ago', msg: 'SN-Andheri-041 firmware update successful via OTA' },
+            { time: '3 hrs ago', msg: 'PM-Kurla-W2 daily flow diagnostics passed' }
+        ];
+
+        function renderLogs() {
+            const container = document.getElementById('iot-logs');
+            container.innerHTML = '';
+            iotLogs.forEach((log, i) => {
+                container.innerHTML += `
+                    <div class="feed-item" style="border-left: 2px solid ${i === 0 ? 'var(--red)' : 'var(--border-strong)'}; padding-left: 1rem; margin-left: 0.5rem; background: transparent;">
+                        <div class="feed-content">
+                            <div class="feed-content-title" style="font-family:'JetBrains Mono', monospace; font-size:12px;">${log.msg}</div>
+                            <div class="feed-content-meta">${log.time}</div>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            renderSensors();
+            renderLogs();
+
+            // Simulate ping updates
+            setInterval(() => {
+                sensors.forEach(s => {
+                    if (s.status === 'ok') {
+                        s.ping.shift();
+                        s.ping.push(Math.floor(Math.random() * 20) + 15);
+                    }
+                });
+                renderSensors();
+            }, 2000);
+        });
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CivicPulse — Ghost Infrastructure Reporter</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link
+        href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Serif+Display:ital@0;1&family=JetBrains+Mono:wght@400;500&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <!-- NAVIGATION -->
+    <nav>
+        <div class="nav-logo">
+            <div class="nav-logo-mark">
+                <svg viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <circle cx="7" cy="7" r="5.5" stroke="#0a0a0a" stroke-width="1.5" />
+                    <path d="M7 4v4l2 1.5" stroke="#0a0a0a" stroke-width="1.5" stroke-linecap="round" />
+                </svg>
+            </div>
+            <span class="nav-brand">Civic<span>Pulse</span></span>
+        </div>
+        <ul class="nav-links">
+            <li><a href="#report">Report Issue</a></li>
+            <li><a href="#dashboard">Dashboard</a></li>
+            <li><a href="iot.html">IoT Network</a></li>
+            <li><a href="#how">How It Works</a></li>
+            <li><a href="#activity">Activity</a></li>
+            <li><a href="#" onclick="openLoginModal(event)" style="color:var(--accent);">Official Login</a></li>
+        </ul>
+        <button class="nav-cta" onclick="scrollTo('report')">Report an Issue</button>
+    </nav>
+
+    <!-- HERO -->
+    <div class="hero">
+        <div class="hero-grid-bg"></div>
+        <div class="hero-glow"></div>
+
+        <div class="hero-eyebrow fade-in">Mumbai's civic accountability platform</div>
+
+        <h1 class="hero-title fade-in delay-1">
+            Broken city.<br><em>Visible now.</em>
+        </h1>
+
+        <p class="hero-subtitle fade-in delay-2">
+            Report broken streetlights, dead signals, and failed infrastructure in one tap. Every ignored issue goes on
+            the public record — with a countdown clock.
+        </p>
+
+        <div class="hero-actions fade-in delay-3">
+            <a href="#report" class="btn-primary">
+                <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+                    <circle cx="7" cy="6" r="4.5" stroke="currentColor" stroke-width="1.5" />
+                    <path d="M7 1.5v1M7 9.5v1M1.5 6h1M10.5 6h1" stroke="currentColor" stroke-width="1.5"
+                        stroke-linecap="round" />
+                </svg>
+                Report an Issue
+            </a>
+            <a href="#dashboard" class="btn-secondary">
+                View Public Dashboard
+            </a>
+        </div>
+
+        <div class="hero-stats fade-in delay-4">
+            <div>
+                <div class="hero-stat-num red" id="stat-open">247</div>
+                <div class="hero-stat-label">Open issues in Mumbai right now</div>
+            </div>
+            <div>
+                <div class="hero-stat-num amber" id="stat-ignored">89</div>
+                <div class="hero-stat-label">Unresolved for over 30 days</div>
+            </div>
+            <div>
+                <div class="hero-stat-num green" id="stat-resolved">1,204</div>
+                <div class="hero-stat-label">Issues resolved since launch</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- REPORT + MAP -->
+    <div class="report-section" id="report">
+        <div class="section-label">Report</div>
+        <h2 class="section-title">Flag a broken infrastructure</h2>
+        <p class="section-desc">Takes less than 60 seconds. Your report is immediately visible to other citizens and
+            auto-routed to the correct government department.</p>
+
+        <div class="report-layout">
+            <!-- FORM -->
+            <div class="report-form-card" id="report-form-wrap">
+                <div class="form-step-indicator">
+                    <div class="step-dot active" id="dot-1"></div>
+                    <div class="step-dot" id="dot-2"></div>
+                    <div class="step-dot" id="dot-3"></div>
+                </div>
+
+                <div id="form-step-1">
+                    <div class="form-group">
+                        <label class="form-label">Issue category</label>
+                        <div class="category-grid" id="category-grid">
+                            <button class="category-btn" data-cat="streetlight" onclick="selectCat(this)"><span
+                                    class="cat-icon">💡</span> Broken Streetlight</button>
+                            <button class="category-btn" data-cat="signal" onclick="selectCat(this)"><span
+                                    class="cat-icon">🚦</span> Dead Traffic Signal</button>
+                            <button class="category-btn" data-cat="toilet" onclick="selectCat(this)"><span
+                                    class="cat-icon">🚽</span> Public Toilet</button>
+                            <button class="category-btn" data-cat="road" onclick="selectCat(this)"><span
+                                    class="cat-icon">🛣️</span> Road Damage</button>
+                            <button class="category-btn" data-cat="water" onclick="selectCat(this)"><span
+                                    class="cat-icon">💧</span> Water Leakage</button>
+                            <button class="category-btn" data-cat="garbage" onclick="selectCat(this)"><span
+                                    class="cat-icon">🗑️</span> Garbage Overflow</button>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Severity</label>
+                        <div class="severity-row" id="severity-row">
+                            <button class="severity-btn" data-sev="low" onclick="selectSev(this)">Low</button>
+                            <button class="severity-btn" data-sev="medium" onclick="selectSev(this)">Medium</button>
+                            <button class="severity-btn" data-sev="high" onclick="selectSev(this)">High /
+                                Dangerous</button>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Duration (How long has it been like this?)</label>
+                        <div class="severity-row" id="duration-row">
+                            <button class="severity-btn" data-dur="days" onclick="selectDur(this)">Few Days</button>
+                            <button class="severity-btn" data-dur="weeks" onclick="selectDur(this)">Few Weeks</button>
+                            <button class="severity-btn" data-dur="months" onclick="selectDur(this)">Months+</button>
+                        </div>
+                    </div>
+
+                    <button class="submit-btn" onclick="goStep(2)"
+                        style="background: var(--surface2); color: var(--text-primary); border: 1px solid var(--border-strong);">
+                        Continue
+                        <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+                            <path d="M5 3l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"
+                                stroke-linejoin="round" />
+                        </svg>
+                    </button>
+                </div>
+
+                <div id="form-step-2" style="display:none;">
+                    <div class="form-group">
+                        <label class="form-label">Description</label>
+                        <textarea class="form-textarea"
+                            placeholder="Describe the issue — what's broken, how long has it been like this, any safety risk?"
+                            id="issue-desc"></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Photo proof</label>
+                        <div class="photo-upload" onclick="simulateUpload(this)">
+                            <div class="upload-icon" id="upload-icon">📷</div>
+                            <div class="upload-text" id="upload-text"><strong>Tap to add photo</strong> or drag here
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-group" style="margin-top: 1rem; margin-bottom: 1.5rem;">
+                        <label class="form-label" style="display:flex; align-items:center; gap:8px; cursor:pointer;">
+                            <input type="checkbox" id="safety-risk" style="accent-color: var(--red); width:16px; height:16px;">
+                            This poses an immediate safety risk
+                        </label>
+                    </div>
+
+                    <div style="display:flex; gap:8px;">
+                        <button class="submit-btn" onclick="goStep(1)"
+                            style="background:transparent; color:var(--text-muted); border:1px solid var(--border); width:auto; padding: 12px 20px;">
+                            Back
+                        </button>
+                        <button class="submit-btn" onclick="goStep(3)"
+                            style="flex:1; background: var(--surface2); color: var(--text-primary); border: 1px solid var(--border-strong);">
+                            Continue
+                            <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+                                <path d="M5 3l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"
+                                    stroke-linejoin="round" />
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+
+                <div id="form-step-3" style="display:none;">
+                    <div class="location-bar">
+                        <div class="location-dot"></div>
+                        <span class="location-text" id="location-text">Fetching location...</span>
+                        <a class="location-refresh" onclick="refreshLocation()">Refresh</a>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Landmark / Nearest address</label>
+                        <input class="form-input" type="text" placeholder="e.g. Near Dadar Station, opp. Shivaji Park"
+                            id="landmark-input">
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Ward / Zone</label>
+                        <select class="form-select" id="ward-select" style="appearance: auto; cursor:pointer;">
+                            <option value="">Select Ward (Optional)</option>
+                            <option value="A">Ward A (Colaba, Fort)</option>
+                            <option value="G/S">Ward G/S (Worli, Prabhadevi)</option>
+                            <option value="H/W">Ward H/W (Bandra, Khar)</option>
+                            <option value="K/W">Ward K/W (Andheri West)</option>
+                            <option value="M/E">Ward M/E (Chembur, Mankhurd)</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Your name (optional)</label>
+                        <input class="form-input" type="text" placeholder="Anonymous">
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Contact (for updates)</label>
+                        <input class="form-input" type="text" placeholder="Phone or Email (will remain private)" id="contact-input">
+                    </div>
+
+                    <div style="display:flex; gap:8px;">
+                        <button class="submit-btn" onclick="goStep(2)"
+                            style="background:transparent; color:var(--text-muted); border:1px solid var(--border); width:auto; padding: 12px 20px;">
+                            Back
+                        </button>
+                        <button class="submit-btn" onclick="submitReport()" style="flex:1;">
+                            Submit Report
+                            <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+                                <path d="M2 7h10M8 3l4 4-4 4" stroke="currentColor" stroke-width="1.5"
+                                    stroke-linecap="round" stroke-linejoin="round" />
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Success -->
+                <div id="success-state" class="success-state">
+                    <div class="success-icon">✓</div>
+                    <div class="success-title">Report Submitted</div>
+                    <div class="success-sub">Your issue has been logged and routed to BMC. The public can now see and
+                        upvote it.</div>
+                    <div class="success-id" id="report-id">REF #MUM-2025-0248</div>
+                    <button class="btn-secondary" onclick="resetForm()"
+                        style="font-size:13px; padding:9px 20px; margin:0 auto; display:flex;">
+                        Submit Another
+                    </button>
+                </div>
+            </div>
+
+            <!-- MAP -->
+            <div class="map-card">
+                <div class="map-header">
+                    <div class="map-title-area">
+                        <div class="map-title">Live Issue Map — Mumbai</div>
+                        <div class="map-subtitle">247 active reports · Updated 2 min ago</div>
+                    </div>
+                    <div class="map-filter-row">
+                        <button class="filter-chip active" onclick="filterMap(this,'all')">All</button>
+                        <button class="filter-chip" onclick="filterMap(this,'high')">Critical</button>
+                        <button class="filter-chip" onclick="filterMap(this,'open')">Open</button>
+                    </div>
+                </div>
+
+                <div class="map-canvas" id="map-canvas">
+                    <div class="map-grid"></div>
+                    <!-- Roads -->
+                    <div class="map-road h" style="top:45%; left:0; right:0;"></div>
+                    <div class="map-road h" style="top:65%; left:0; right:0;"></div>
+                    <div class="map-road v" style="left:30%; top:0; bottom:0;"></div>
+                    <div class="map-road v" style="left:60%; top:0; bottom:0;"></div>
+                    <div class="map-road h" style="top:25%; left:0; right:0; opacity:0.5;"></div>
+
+                    <!-- Map pins - populated by JS -->
+                    <div id="map-pins"></div>
+
+                    <div class="map-legend">
+                        <div class="legend-item">
+                            <div class="legend-dot" style="background:var(--red)"></div>High severity
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-dot" style="background:var(--amber)"></div>Medium
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-dot" style="background:var(--green)"></div>Resolved
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- SHAME DASHBOARD -->
+    <div class="shame-section" id="dashboard">
+        <div
+            style="display:flex; align-items:flex-start; justify-content:space-between; margin-bottom:2rem; flex-wrap:wrap; gap:1rem;">
+            <div>
+                <div class="section-label">Public Dashboard</div>
+                <h2 class="section-title" style="margin-bottom:0;">Most ignored issues</h2>
+            </div>
+            <div class="shame-filters" id="shame-filters">
+                <button class="filter-chip active" onclick="filterIssues(this,'all')">All</button>
+                <button class="filter-chip" onclick="filterIssues(this,'streetlight')">Streetlights</button>
+                <button class="filter-chip" onclick="filterIssues(this,'road')">Roads</button>
+                <button class="filter-chip" onclick="filterIssues(this,'signal')">Signals</button>
+            </div>
+        </div>
+
+        <!-- Stat cards -->
+        <div class="stats-row">
+            <div class="stat-card red">
+                <div class="stat-card-icon">🔴</div>
+                <div class="stat-card-num red">89</div>
+                <div class="stat-card-label">Critical issues ignored &gt;30 days</div>
+                <div class="stat-card-delta up">↑ 12 this week</div>
+            </div>
+            <div class="stat-card amber">
+                <div class="stat-card-icon">⏱</div>
+                <div class="stat-card-num amber">47</div>
+                <div class="stat-card-label">Avg. days to resolution</div>
+                <div class="stat-card-delta up">↑ 8 days worse than last month</div>
+            </div>
+            <div class="stat-card green">
+                <div class="stat-card-icon">✅</div>
+                <div class="stat-card-num green">1,204</div>
+                <div class="stat-card-label">Issues resolved all time</div>
+                <div class="stat-card-delta down">↓ BMC response rate improving</div>
+            </div>
+            <div class="stat-card blue">
+                <div class="stat-card-icon">👥</div>
+                <div class="stat-card-num blue">8,412</div>
+                <div class="stat-card-label">Citizens reporting this month</div>
+                <div class="stat-card-delta down">↑ 23% month over month</div>
+            </div>
+        </div>
+
+        <!-- Issue table -->
+        <div class="issue-table" id="issue-table">
+            <div class="table-header">
+                <div>Issue</div>
+                <div>Category</div>
+                <div>Days open</div>
+                <div>Votes</div>
+                <div>Status</div>
+            </div>
+            <!-- rows populated by JS -->
+        </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- HOW IT WORKS -->
+    <div class="how-section" id="how">
+        <div class="section-label">Process</div>
+        <h2 class="section-title">From citizen to fix</h2>
+        <div class="steps-row">
+            <div class="step-item">
+                <div class="step-num">01</div>
+                <div class="step-title">Citizen reports</div>
+                <div class="step-desc">Photo + GPS + category. Takes under 60 seconds. No registration needed.</div>
+            </div>
+            <div class="step-item">
+                <div class="step-num">02</div>
+                <div class="step-title">Auto-routed</div>
+                <div class="step-desc">AI categorizes and routes to the correct department — BMC, MSEDCL, or PWD.</div>
+            </div>
+            <div class="step-item">
+                <div class="step-num">03</div>
+                <div class="step-title">Public record</div>
+                <div class="step-desc">Every report appears on the live map. Community upvotes boost priority score.
+                </div>
+            </div>
+            <div class="step-item">
+                <div class="step-num">04</div>
+                <div class="step-title">Proof of fix</div>
+                <div class="step-desc">Officials must upload a "fixed" photo. Citizens can reject false closures.</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- ACTIVITY FEED -->
+    <div class="activity-section" id="activity">
+        <div class="section-label">Live Activity</div>
+        <h2 class="section-title" style="margin-bottom:0;">What's happening now</h2>
+
+        <div class="activity-layout">
+            <div class="feed-card">
+                <div class="feed-header">
+                    <span class="feed-title">Recent Reports</span>
+                    <span class="feed-live">
+                        <div class="live-dot"></div>LIVE
+                    </span>
+                </div>
+                <div id="feed-items">
+                    <!-- populated by JS -->
+                </div>
+            </div>
+
+            <div class="sidebar-card">
+                <div class="sidebar-header">Most affected areas</div>
+                <div id="area-list">
+                    <!-- populated by JS -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- FOOTER -->
+    <footer>
+        <div class="footer-brand">
+            <div class="nav-logo-mark" style="width:24px;height:24px;">
+                <svg viewBox="0 0 14 14" fill="none">
+                    <circle cx="7" cy="7" r="5.5" stroke="#0a0a0a" stroke-width="1.5" />
+                    <path d="M7 4v4l2 1.5" stroke="#0a0a0a" stroke-width="1.5" stroke-linecap="round" />
+                </svg>
+            </div>
+            <span class="footer-text">CivicPulse © 2025 — Making Mumbai's broken infrastructure visible.</span>
+        </div>
+        <div class="footer-links">
+            <a href="#">About</a>
+            <a href="#">Open Data</a>
+            <a href="#">API</a>
+            <a href="#">Contact BMC</a>
+        </div>
+    </footer>
+
+    <!-- LOGIN MODAL -->
+    <div class="modal-overlay" id="login-modal">
+        <div class="modal-card">
+            <button class="modal-close" onclick="closeLoginModal()">✕</button>
+            <div class="modal-header">
+                <div class="nav-logo-mark" style="margin: 0 auto 1rem;">
+                    <svg viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <circle cx="7" cy="7" r="5.5" stroke="#0a0a0a" stroke-width="1.5" />
+                        <path d="M7 4v4l2 1.5" stroke="#0a0a0a" stroke-width="1.5" stroke-linecap="round" />
+                    </svg>
+                </div>
+                <h3 class="modal-title">Official Portal</h3>
+                <p class="modal-desc">Login to manage infrastructure reports and update statuses.</p>
+            </div>
+            <form class="login-form" onsubmit="handleLogin(event)">
+                <div class="form-group">
+                    <label class="form-label">Official ID / Email</label>
+                    <input class="form-input" type="text" placeholder="e.g. bmc.official@mumbai.gov.in" required>
+                </div>
+                <div class="form-group" style="margin-bottom: 2rem;">
+                    <label class="form-label" style="display:flex; justify-content:space-between;">
+                        Password
+                        <a href="#"
+                            style="color:var(--accent); text-decoration:none; text-transform:none; letter-spacing:0; font-weight:400; font-size:12px;">Forgot?</a>
+                    </label>
+                    <input class="form-input" type="password" placeholder="••••••••" required>
+                </div>
+                <button type="submit" class="submit-btn" style="margin-top: 1rem;">
+                    Access Dashboard
+                    <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+                        <path d="M5 3l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"
+                            stroke-linejoin="round" />
+                    </svg>
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- NOTIFICATION -->
+    <div class="notification" id="notification">
+        <div class="notif-icon" id="notif-icon">✓</div>
+        <div class="notif-text">
+            <div class="notif-title" id="notif-title">Report submitted</div>
+            <div class="notif-sub" id="notif-sub">Routed to BMC Ward Office</div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+
+</html>
